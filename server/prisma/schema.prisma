@@ -1,0 +1,223 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  TENANT
+}
+
+enum ApartmentStatus {
+  AVAILABLE
+  OCCUPIED
+  MAINTENANCE
+}
+
+enum ContractStatus {
+  ACTIVE
+  ENDED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+  CARD
+}
+
+enum MaintenancePriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum MaintenanceStatus {
+  REPORTED
+  IN_PROGRESS
+  RESOLVED
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  tenant             Tenant?
+  payments           Payment[]
+  maintenanceUpdates MaintenanceUpdate[]
+
+  @@map("users")
+}
+
+model Apartment {
+  id          Int             @id @default(autoincrement())
+  name        String
+  address     String
+  city        String
+  rooms       Int
+  bathrooms   Int
+  area        Decimal         @db.Decimal(8, 2)
+  monthlyRent Decimal         @map("monthly_rent") @db.Decimal(10, 2)
+  description String          @default("")
+  status      ApartmentStatus @default(AVAILABLE)
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+
+  images              ApartmentImage[]
+  contracts           Contract[]
+  maintenanceRequests MaintenanceRequest[]
+
+  @@index([city])
+  @@index([status])
+  @@map("apartments")
+}
+
+model ApartmentImage {
+  id          Int       @id @default(autoincrement())
+  apartmentId Int       @map("apartment_id")
+  fileName    String    @map("file_name")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  apartment   Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+
+  @@index([apartmentId])
+  @@map("apartment_images")
+}
+
+model Tenant {
+  id              Int      @id @default(autoincrement())
+  userId          Int      @unique @map("user_id")
+  firstName       String   @map("first_name")
+  lastName        String   @map("last_name")
+  phone           String
+  personalAddress String   @default("") @map("personal_address")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  user                User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
+  contracts           Contract[]
+  maintenanceRequests MaintenanceRequest[]
+
+  @@index([lastName])
+  @@map("tenants")
+}
+
+model Contract {
+  id             Int            @id @default(autoincrement())
+  contractNumber String         @unique @map("contract_number")
+  tenantId       Int            @map("tenant_id")
+  apartmentId    Int            @map("apartment_id")
+  startDate      DateTime       @map("start_date") @db.Date
+  endDate        DateTime       @map("end_date") @db.Date
+  monthlyRent    Decimal        @map("monthly_rent") @db.Decimal(10, 2)
+  deposit        Decimal        @default(0) @db.Decimal(10, 2)
+  paymentDueDay  Int            @map("payment_due_day")
+  status         ContractStatus @default(ACTIVE)
+  notes          String         @default("")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  tenant      Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  apartment   Apartment        @relation(fields: [apartmentId], references: [id], onDelete: Restrict)
+  obligations RentObligation[]
+
+  @@index([tenantId])
+  @@index([apartmentId])
+  @@index([status, endDate])
+  @@map("contracts")
+}
+
+model RentObligation {
+  id         Int      @id @default(autoincrement())
+  contractId Int      @map("contract_id")
+  year       Int
+  month      Int
+  amountDue  Decimal  @map("amount_due") @db.Decimal(10, 2)
+  dueDate    DateTime @map("due_date") @db.Date
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  contract Contract  @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  payments Payment[]
+
+  @@unique([contractId, year, month])
+  @@index([year, month])
+  @@index([dueDate])
+  @@map("rent_obligations")
+}
+
+model Payment {
+  id           Int           @id @default(autoincrement())
+  obligationId Int           @map("obligation_id")
+  amount       Decimal       @db.Decimal(10, 2)
+  paymentDate  DateTime      @map("payment_date") @db.Date
+  method       PaymentMethod
+  note         String        @default("")
+  recordedById Int?          @map("recorded_by_id")
+  createdAt    DateTime      @default(now()) @map("created_at")
+
+  obligation RentObligation @relation(fields: [obligationId], references: [id], onDelete: Restrict)
+  recordedBy User?          @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+
+  @@index([obligationId])
+  @@index([paymentDate])
+  @@map("payments")
+}
+
+model MaintenanceRequest {
+  id            Int                 @id @default(autoincrement())
+  tenantId      Int                 @map("tenant_id")
+  apartmentId   Int                 @map("apartment_id")
+  title         String
+  description   String
+  photoFileName String?             @map("photo_file_name")
+  priority      MaintenancePriority @default(MEDIUM)
+  status        MaintenanceStatus   @default(REPORTED)
+  resolvedAt    DateTime?           @map("resolved_at")
+  createdAt     DateTime            @default(now()) @map("created_at")
+  updatedAt     DateTime            @updatedAt @map("updated_at")
+
+  tenant    Tenant              @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  apartment Apartment           @relation(fields: [apartmentId], references: [id], onDelete: Restrict)
+  updates   MaintenanceUpdate[]
+
+  @@index([status])
+  @@index([priority])
+  @@index([tenantId])
+  @@map("maintenance_requests")
+}
+
+model MaintenanceUpdate {
+  id        Int                @id @default(autoincrement())
+  requestId Int                @map("request_id")
+  userId    Int                @map("user_id")
+  oldStatus MaintenanceStatus? @map("old_status")
+  newStatus MaintenanceStatus? @map("new_status")
+  message   String             @default("")
+  createdAt DateTime           @default(now()) @map("created_at")
+
+  request MaintenanceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  user    User               @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([requestId])
+  @@map("maintenance_updates")
+}
+
+// Table used by connect-pg-simple to store login sessions
+model Session {
+  sid    String   @id @db.VarChar
+  sess   Json
+  expire DateTime @db.Timestamp(6)
+
+  @@index([expire], map: "IDX_session_expire")
+  @@map("session")
+}
