@@ -15,7 +15,8 @@ import maintenanceRoutes from './routes/maintenance.js';
 import dashboardRoutes from './routes/dashboard.js';
 import reportRoutes from './routes/reports.js';
 import portalRoutes from './routes/portal.js';
-import { UPLOADS_DIR } from './middleware/upload.js';
+import imageRoutes from './routes/images.js';
+import { ensureCurrentMonthObligations } from './utils/obligations.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const isProduction = process.env.NODE_ENV === 'production';
@@ -48,8 +49,11 @@ app.use(
   })
 );
 
-// Apartment photos are public; maintenance photos are served through an authorized route.
-app.use('/uploads/apartments', express.static(path.join(UPLOADS_DIR, 'apartments')));
+// The rent obligations of the new month are created on the first request of the month
+app.use('/api', async (req, res, next) => {
+  await ensureCurrentMonthObligations();
+  next();
+});
 
 app.use('/api/auth', authRoutes);
 app.use('/api/apartments', apartmentRoutes);
@@ -60,6 +64,7 @@ app.use('/api/maintenance', maintenanceRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/portal', portalRoutes);
+app.use('/api/images', imageRoutes);
 
 app.use('/api', (req, res) => {
   res.status(404).json({ error: 'Faqja e kërkuar nuk u gjet.' });
@@ -76,8 +81,8 @@ if (fs.existsSync(clientDist)) {
 app.use((err, req, res, next) => {
   if (err instanceof multer.MulterError) {
     const message = err.code === 'LIMIT_FILE_SIZE'
-      ? 'Fotografia është shumë e madhe (maksimumi 5 MB).'
-      : 'Lejohen vetëm fotografi JPG, PNG ose WEBP (maksimumi 10 njëherësh).';
+      ? 'Fotografia është shumë e madhe (maksimumi 4 MB).'
+      : 'Lejohen vetëm fotografi JPG, PNG ose WEBP.';
     return res.status(400).json({ error: message });
   }
   if (err.type === 'entity.parse.failed') {

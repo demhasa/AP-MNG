@@ -1,8 +1,6 @@
 import { Router } from 'express';
-import path from 'path';
 import prisma from '../db.js';
 import { requireAdmin, requireLogin } from '../middleware/auth.js';
-import { UPLOADS_DIR } from '../middleware/upload.js';
 import { cleanText, toPage, PAGE_SIZE } from '../utils/validation.js';
 
 const router = Router();
@@ -19,13 +17,17 @@ export const updatesInclude = {
 
 // The photo can be seen by the admin or by the tenant who reported the request
 router.get('/:id/photo', requireLogin, async (req, res) => {
-  const request = await prisma.maintenanceRequest.findUnique({ where: { id: Number(req.params.id) || 0 } });
+  const request = await prisma.maintenanceRequest.findUnique({
+    where: { id: Number(req.params.id) || 0 },
+    omit: { photoData: false },
+  });
   const isOwner = request && req.session.tenantId === request.tenantId;
 
-  if (!request || !request.photoFileName || (req.session.role !== 'ADMIN' && !isOwner)) {
+  if (!request || !request.photoData || (req.session.role !== 'ADMIN' && !isOwner)) {
     return res.status(404).json({ error: 'Fotografia nuk u gjet.' });
   }
-  res.sendFile(path.join(UPLOADS_DIR, 'maintenance', path.basename(request.photoFileName)));
+  res.set('Content-Type', request.photoMimeType);
+  res.send(Buffer.from(request.photoData));
 });
 
 router.use(requireAdmin);

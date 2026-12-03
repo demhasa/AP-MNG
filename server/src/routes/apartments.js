@@ -1,9 +1,7 @@
 import { Router } from 'express';
-import fs from 'fs/promises';
-import path from 'path';
 import prisma from '../db.js';
 import { requireAdmin } from '../middleware/auth.js';
-import { apartmentUpload, UPLOADS_DIR } from '../middleware/upload.js';
+import { photoUpload } from '../middleware/upload.js';
 import { cleanText, toPositiveInt, toPositiveNumber, toPage, PAGE_SIZE } from '../utils/validation.js';
 
 const router = Router();
@@ -34,14 +32,6 @@ function validateApartment(body) {
     return { error: 'Qiraja mujore duhet të jetë një shumë pozitive.' };
   }
   return { data };
-}
-
-async function removeFile(fileName) {
-  try {
-    await fs.unlink(path.join(UPLOADS_DIR, 'apartments', fileName));
-  } catch {
-    // file already missing - nothing to do
-  }
 }
 
 router.get('/', async (req, res) => {
@@ -139,7 +129,7 @@ router.delete('/:id', async (req, res) => {
   const id = Number(req.params.id) || 0;
   const apartment = await prisma.apartment.findUnique({
     where: { id },
-    include: { images: true, _count: { select: { contracts: true, maintenanceRequests: true } } },
+    include: { _count: { select: { contracts: true, maintenanceRequests: true } } },
   });
   if (!apartment) return res.status(404).json({ error: 'Banesa nuk u gjet.' });
 
@@ -150,29 +140,21 @@ router.delete('/:id', async (req, res) => {
   }
 
   await prisma.apartment.delete({ where: { id } });
-  for (const image of apartment.images) {
-    await removeFile(image.fileName);
-  }
   res.json({ message: 'Banesa u fshi me sukses.' });
 });
 
-router.post('/:id/images', apartmentUpload.array('photos', 10), async (req, res) => {
+// One photo per request (the browser sends several photos one after another)
+router.post('/:id/images', photoUpload.single('photo'), async (req, res) => {
   const id = Number(req.params.id) || 0;
-  const files = req.files || [];
   const apartment = await prisma.apartment.findUnique({ where: { id } });
 
-  if (!apartment) {
-    for (const file of files) await removeFile(file.filename);
-    return res.status(404).json({ error: 'Banesa nuk u gjet.' });
-  }
-  if (files.length === 0) {
-    return res.status(400).json({ error: 'Zgjidhni së paku një fotografi.' });
-  }
+  if (!apartment) return res.status(404).json({ error: 'Banesa nuk u gjet.' });
+  if (!req.file) return res.status(400).json({ error: 'Zgjidhni një fotografi.' });
 
-  await prisma.apartmentImage.createMany({
-    data: files.map((file) => ({ apartmentId: id, fileName: file.filename })),
+  await prisma.apartmentImage.create({
+    data: { apartmentId: id, data: req.file.buffer, mimeType: req.file.mimetype },
   });
-  res.status(201).json({ message: 'Fotografitë u ngarkuan me sukses.' });
+  res.status(201).json({ message: 'Fotografia u ngarkua me sukses.' });
 });
 
 router.delete('/:id/images/:imageId', async (req, res) => {
@@ -182,7 +164,6 @@ router.delete('/:id/images/:imageId', async (req, res) => {
   if (!image) return res.status(404).json({ error: 'Fotografia nuk u gjet.' });
 
   await prisma.apartmentImage.delete({ where: { id: image.id } });
-  await removeFile(image.fileName);
   res.json({ message: 'Fotografia u fshi.' });
 });
 

@@ -33,18 +33,23 @@ export default function ApartmentDetails() {
   }
 
   async function handleUpload(e) {
-    const files = e.target.files;
+    const files = [...e.target.files];
     if (!files.length) return;
-    const formData = new FormData();
-    for (const file of files) formData.append('photos', file);
     setUploading(true);
+    let uploaded = 0;
     try {
-      const result = await api.post(`/apartments/${id}/images`, formData);
-      setMessage({ type: 'success', text: result.message });
-      reload();
+      // Photos are sent one by one to keep each request small
+      for (const file of files) {
+        const formData = new FormData();
+        formData.append('photo', file);
+        await api.post(`/apartments/${id}/images`, formData);
+        uploaded++;
+      }
+      setMessage({ type: 'success', text: `U ngarkuan ${uploaded} fotografi.` });
     } catch (err) {
       setMessage({ type: 'error', text: err.message });
     }
+    reload();
     setUploading(false);
     e.target.value = '';
   }
@@ -104,7 +109,7 @@ export default function ApartmentDetails() {
               <i className="fa fa-upload"></i> {uploading ? 'Duke ngarkuar...' : 'Ngarko fotografi'}
               <input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={handleUpload} disabled={uploading} />
             </label>
-            <small>JPG, PNG ose WEBP, maksimumi 5 MB secila.</small>
+            <small>JPG, PNG ose WEBP, maksimumi 4 MB secila.</small>
           </div>
         </Panel>
       </div>

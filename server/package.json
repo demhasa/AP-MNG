@@ -8,6 +8,7 @@
     "start": "node --env-file=.env src/index.js",
     "lint": "eslint src tests prisma",
     "test": "node --env-file-if-exists=.env --test \"tests/*.test.js\"",
+    "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
     "db:seed": "node --env-file=.env prisma/seed.js"

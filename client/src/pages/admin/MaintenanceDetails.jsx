@@ -54,7 +54,7 @@ export default function MaintenanceDetails() {
           </table>
           <h3 className="sub-title">Përshkrimi</h3>
           <p className="description">{request.description}</p>
-          {request.photoFileName && (
+          {request.photoMimeType && (
             <a href={`/api/maintenance/${request.id}/photo`} target="_blank" rel="noreferrer">
               <img className="request-photo" src={`/api/maintenance/${request.id}/photo`} alt="Fotografia e problemit" />
             </a>

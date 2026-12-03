@@ -6,7 +6,6 @@ import prisma from '../src/db.js';
 import { generateObligationsForContract } from '../src/utils/obligations.js';
 import { addDays, todayUTC } from '../src/utils/dates.js';
 import { summarizeObligation } from '../src/utils/paymentStatus.js';
-import { UPLOADS_DIR } from '../src/middleware/upload.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SEED_IMAGES_DIR = path.join(__dirname, '..', 'seed-images');
@@ -71,13 +70,10 @@ async function clearDatabase() {
       apartment_images, apartments, tenants, users, session RESTART IDENTITY CASCADE`);
 }
 
-function copySeedImage(index) {
+function seedImage(index) {
   const files = fs.readdirSync(SEED_IMAGES_DIR).filter((f) => f.endsWith('.jpg')).sort();
-  const source = files[index % files.length];
-  const target = 'seed-' + source;
-  fs.mkdirSync(path.join(UPLOADS_DIR, 'apartments'), { recursive: true });
-  fs.copyFileSync(path.join(SEED_IMAGES_DIR, source), path.join(UPLOADS_DIR, 'apartments', target));
-  return target;
+  const data = fs.readFileSync(path.join(SEED_IMAGES_DIR, files[index % files.length]));
+  return { data, mimeType: 'image/jpeg' };
 }
 
 async function payObligations(obligations, profile, adminId, index) {
@@ -128,7 +124,7 @@ export async function seedDatabase() {
       data: {
         ...apartmentsData[i],
         status: i === 11 ? 'MAINTENANCE' : 'AVAILABLE',
-        images: { create: [{ fileName: copySeedImage(i) }, { fileName: copySeedImage(i + 14) }] },
+        images: { create: [seedImage(i), seedImage(i + 14)] },
       },
     });
     apartments.push(apartment);

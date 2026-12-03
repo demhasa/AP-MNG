@@ -3,10 +3,9 @@ dist/
 .env
 .env.*
 !.env.example
-server/uploads/apartments/*
-server/uploads/maintenance/*
-!server/uploads/apartments/.gitkeep
-!server/uploads/maintenance/.gitkeep
 *.log
 .DS_Store
 .vscode/
+
+.vercel
+.env*

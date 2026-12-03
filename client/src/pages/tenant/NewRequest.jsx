@@ -26,8 +26,8 @@ export default function NewRequest() {
       setError('Përshkrimi duhet të ketë së paku 10 karaktere.');
       return;
     }
-    if (photo && photo.size > 5 * 1024 * 1024) {
-      setError('Fotografia është shumë e madhe (maksimumi 5 MB).');
+    if (photo && photo.size > 4 * 1024 * 1024) {
+      setError('Fotografia është shumë e madhe (maksimumi 4 MB).');
       return;
     }
 
@@ -72,7 +72,7 @@ export default function NewRequest() {
           <div className="form-row">
             <label>Fotografia (opsionale)</label>
             <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setPhoto(e.target.files[0] || null)} />
-            <small>JPG, PNG ose WEBP, maksimumi 5 MB.</small>
+            <small>JPG, PNG ose WEBP, maksimumi 4 MB.</small>
           </div>
           <div className="form-actions">
             <button type="submit" className="btn btn-primary" disabled={sending}>

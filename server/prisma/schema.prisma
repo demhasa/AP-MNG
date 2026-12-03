@@ -1,5 +1,6 @@
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
@@ -85,7 +86,8 @@ model Apartment {
 model ApartmentImage {
   id          Int       @id @default(autoincrement())
   apartmentId Int       @map("apartment_id")
-  fileName    String    @map("file_name")
+  data        Bytes
+  mimeType    String    @map("mime_type")
   createdAt   DateTime  @default(now()) @map("created_at")
   apartment   Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
 
@@ -179,7 +181,8 @@ model MaintenanceRequest {
   apartmentId   Int                 @map("apartment_id")
   title         String
   description   String
-  photoFileName String?             @map("photo_file_name")
+  photoData     Bytes?              @map("photo_data")
+  photoMimeType String?             @map("photo_mime_type")
   priority      MaintenancePriority @default(MEDIUM)
   status        MaintenanceStatus   @default(REPORTED)
   resolvedAt    DateTime?           @map("resolved_at")

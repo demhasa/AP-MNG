@@ -32,7 +32,7 @@ export default function MyRequestDetails() {
           </table>
           <h3 className="sub-title">Përshkrimi</h3>
           <p className="description">{request.description}</p>
-          {request.photoFileName && (
+          {request.photoMimeType && (
             <img className="request-photo" src={`/api/maintenance/${request.id}/photo`} alt="Fotografia e problemit" />
           )}
         </Panel>

@@ -1,8 +1,7 @@
 import { Router } from 'express';
-import fs from 'fs/promises';
 import prisma from '../db.js';
 import { requireTenant } from '../middleware/auth.js';
-import { maintenanceUpload } from '../middleware/upload.js';
+import { photoUpload } from '../middleware/upload.js';
 import { cleanText, toPage, PAGE_SIZE } from '../utils/validation.js';
 import { getActiveContract, getTenantObligations } from '../utils/tenantData.js';
 import { roundMoney } from '../utils/money.js';
@@ -81,24 +80,20 @@ router.get('/maintenance/:id', async (req, res) => {
   res.json({ request });
 });
 
-router.post('/maintenance', maintenanceUpload.single('photo'), async (req, res) => {
-  const removeUpload = () => (req.file ? fs.unlink(req.file.path).catch(() => {}) : null);
+router.post('/maintenance', photoUpload.single('photo'), async (req, res) => {
   const title = cleanText(req.body.title);
   const description = cleanText(req.body.description);
   const priority = PRIORITIES.includes(req.body.priority) ? req.body.priority : 'MEDIUM';
 
   if (!title || title.length > 150) {
-    await removeUpload();
     return res.status(400).json({ error: 'Titulli është i detyrueshëm (maksimumi 150 karaktere).' });
   }
   if (description.length < 10) {
-    await removeUpload();
     return res.status(400).json({ error: 'Përshkrimi duhet të ketë së paku 10 karaktere.' });
   }
 
   const contract = await getActiveContract(req.session.tenantId);
   if (!contract) {
-    await removeUpload();
     return res.status(400).json({ error: 'Nuk keni një banesë aktive për të raportuar problem.' });
   }
 
@@ -109,7 +104,8 @@ router.post('/maintenance', maintenanceUpload.single('photo'), async (req, res) 
       title,
       description,
       priority,
-      photoFileName: req.file ? req.file.filename : null,
+      photoData: req.file ? req.file.buffer : null,
+      photoMimeType: req.file ? req.file.mimetype : null,
     },
   });
   res.status(201).json({ request, message: 'Kërkesa u dërgua me sukses.' });

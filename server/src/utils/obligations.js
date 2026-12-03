@@ -62,3 +62,18 @@ export async function generateObligationsForContract(contract, db = prisma, unti
   const result = await db.rentObligation.createMany({ data, skipDuplicates: true });
   return result.count;
 }
+
+// Makes sure the obligations of the current month exist. It runs at most once
+// per month for each running server instance (the result is remembered).
+let lastCheckedMonth = '';
+
+export async function ensureCurrentMonthObligations() {
+  const today = todayUTC();
+  const year = today.getUTCFullYear();
+  const month = today.getUTCMonth() + 1;
+  const key = `${year}-${month}`;
+  if (key === lastCheckedMonth) return;
+
+  await generateObligationsForMonth(year, month);
+  lastCheckedMonth = key;
+}
