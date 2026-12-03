@@ -5,7 +5,7 @@
 
 body {
   margin: 0;
-  background: #e9ebee;
+  background: #edf0f3;
   color: #333;
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-size: 13px;
@@ -13,7 +13,7 @@ body {
 }
 
 a {
-  color: #2b5797;
+  color: #315f8a;
   text-decoration: none;
 }
 
@@ -39,7 +39,7 @@ input, select, textarea, button {
 /* ---------- Layout ---------- */
 .topbar {
   background: linear-gradient(#3c3f45, #26282c);
-  border-bottom: 3px solid #2b5797;
+  border-bottom: 3px solid #315f8a;
   color: #ddd;
 }
 
@@ -59,7 +59,7 @@ input, select, textarea, button {
 }
 
 .brand i {
-  color: #7ea6dc;
+  color: #88a9ca;
   margin-right: 4px;
 }
 
@@ -143,7 +143,7 @@ input, select, textarea, button {
 }
 
 .sidebar li a.active {
-  background: #2b5797;
+  background: #315f8a;
   color: #fff;
   font-weight: bold;
 }
@@ -262,7 +262,7 @@ input, select, textarea, button {
   padding: 10px 12px;
   background: #fff;
   border: 1px solid #c9ccd1;
-  border-left: 4px solid #2b5797;
+  border-left: 4px solid #315f8a;
   color: #333;
 }
 
@@ -273,7 +273,7 @@ a.stat-box:hover {
 
 .stat-box > i {
   width: 28px;
-  color: #2b5797;
+  color: #315f8a;
   font-size: 22px;
   text-align: center;
 }
@@ -311,7 +311,7 @@ a.stat-box:hover {
 
 .progress div {
   height: 100%;
-  background: linear-gradient(#4a7cc0, #2b5797);
+  background: linear-gradient(#5a85b2, #315f8a);
 }
 
 /* ---------- Tables ---------- */
@@ -431,13 +431,13 @@ a.stat-box:hover {
 }
 
 .btn-primary {
-  border-color: #1f4271;
-  background: linear-gradient(#3f6fb3, #2b5797);
+  border-color: #254b70;
+  background: linear-gradient(#4878a6, #315f8a);
   color: #fff;
 }
 
 .btn-primary:hover {
-  background: #2b5797;
+  background: #315f8a;
 }
 
 .btn-danger {
@@ -459,7 +459,7 @@ a.stat-box:hover {
   padding: 0;
   border: none;
   background: none;
-  color: #2b5797;
+  color: #315f8a;
   cursor: pointer;
   font-size: 12px;
   text-decoration: underline;
@@ -491,7 +491,7 @@ a.stat-box:hover {
 .form-row input:focus,
 .form-row select:focus,
 .form-row textarea:focus {
-  border-color: #5b8bd0;
+  border-color: #6c91b5;
   outline: none;
 }
 
@@ -563,7 +563,7 @@ a.stat-box:hover {
   padding: 6px 12px;
   border: 1px solid transparent;
   background: none;
-  color: #2b5797;
+  color: #315f8a;
   cursor: pointer;
 }
 
@@ -620,13 +620,13 @@ a.stat-box:hover {
   padding: 3px 8px;
   border: 1px solid #ccc;
   background: #fff;
-  color: #2b5797;
+  color: #315f8a;
   cursor: pointer;
 }
 
 .pagination button.active {
-  border-color: #2b5797;
-  background: #2b5797;
+  border-color: #315f8a;
+  background: #315f8a;
   color: #fff;
 }
 
@@ -665,7 +665,7 @@ a.stat-box:hover {
 }
 
 .thumb.active img {
-  border-color: #2b5797;
+  border-color: #315f8a;
 }
 
 .thumb button {
@@ -740,7 +740,7 @@ a.stat-box:hover {
 
 .login-header {
   margin-bottom: 20px;
-  color: #2b5797;
+  color: #315f8a;
   font-size: 20px;
   font-weight: bold;
   text-align: center;
@@ -765,7 +765,7 @@ a.stat-box:hover {
 .print-page {
   min-height: 100vh;
   padding: 20px;
-  background: #e9ebee;
+  background: #edf0f3;
 }
 
 .print-toolbar {
