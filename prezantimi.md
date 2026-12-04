@@ -4,8 +4,7 @@
 
 **AP-MNG — Sistem për Menaxhimin e Banesave dhe Qirave**
 
-- **Studenti/ja:** [Emri dhe mbiemri i studentit]
-- **Autori i këtij prezantimi:** [Emri dhe mbiemri i studentit]
+- **Studentet:** Agim Demhasaj & Elvion Hakaj
 - **Përshkrimi:** Aplikacion web për organizimin e banesave me qira, qiramarrësve, kontratave, pagesave dhe kërkesave për mirëmbajtje.
 
 Ky projekt paraqet një përshtatje të vogël të projektit ekzistues [AP-MNG](https://github.com/demhasa/AP-MNG). Kodi, funksionalitetet dhe kontributi i autorit origjinal ruhen dhe njihen si bazë e kësaj pune.
