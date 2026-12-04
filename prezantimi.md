@@ -70,4 +70,4 @@ Për këtë përshtatje janë bërë vetëm ndryshime të lehta në identitetin 
 
 AP-MNG synon ta bëjë më të lehtë menaxhimin e banesave me qira duke i mbajtur në një vend të dhënat e pronave, qiramarrësve, kontratave, pagesave dhe mirëmbajtjes. Projekti ofron funksione të ndara sipas roleve dhe mjete për përcjelljen e proceseve kryesore. Në këtë përshtatje janë ruajtur aplikacioni dhe funksionalitetet e tij, ndërsa është shtuar ky prezantim në shqip dhe janë bërë ndryshime të vogla vizuale.
 
-**Falënderim:** Projekti origjinal AP-MNG dhe autori i tij, Agim Demhasaj, njihen si themeli i kësaj përshtatjeje.
+
